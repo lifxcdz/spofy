@@ -1,20 +1,30 @@
-# Spofy Android
+# Spofy 2.0
 
-## Setup Firebase
-1. Create a Firebase project at https://console.firebase.google.com/.
-2. Add an Android app with package name `com.soundify.ultra`.
-3. Download `google-services.json` and place it in the `app/` folder.
-4. In Firebase Authentication, enable Email/Password.
-5. Create Cloud Firestore and Realtime Database.
-6. Set the database URL in `app/src/main/java/com/soundify/ultra/MainActivity.kt` if your Realtime Database is not the default region:
-   `FirebaseDatabase.getInstance("https://YOUR-PROJECT-default-rtdb.REGION.firebasedatabase.app")`
+Pemutar musik Android (Kotlin, Jetpack Compose, Media3).
 
-## Build
-Open with Android Studio or push to GitHub and run Actions → Build Spofy APK.
-The APK is a debug build for testing. For public release, configure signing securely with GitHub Actions secrets.
+## Fitur
+- 5 lagu instrumental demo, dibuat oleh aplikasi sendiri (bisa offline)
+- Memutar musik yang ada di HP
+- Putar di latar belakang dengan kontrol notifikasi dan layar kunci
+- Acak, ulangi, geser posisi, timer tidur
+- Lagu disukai, playlist, riwayat, pencarian dan filter
+- Opsional (Firebase): akun email, pengumuman, katalog lagu online, panel admin
 
-## Important security
-The included admin screen is a starter UI, not protected authorization. Do not publish broadcast writes until Firebase rules enforce an admin custom claim or another trusted server-side authorization check. Never put service-account private keys in the APK.
+## Build di GitHub
+1. Buat repository baru, unggah SEMUA isi ZIP (termasuk folder `.github`).
+2. Buka tab Actions, pilih "Build Spofy APK", lalu Run workflow.
+3. Unduh artifact `Spofy-debug-apk`, ekstrak, pasang `app-debug.apk`.
 
-## Current scope
-Firebase email/password auth, Firestore user profile record, Realtime Database announcement write starter, Compose navigation and UI shell. Track rows are sample UI; streaming/catalog/music rights and production playback backend are not included.
+Firebase tidak wajib: tanpa konfigurasi, aplikasi berjalan dalam mode lokal.
+
+## Memasang Firebase (opsional)
+1. Buat proyek di https://console.firebase.google.com, tambah aplikasi Android `com.soundify.ultra`.
+2. Simpan `google-services.json` ke folder `app/`, atau tempel isinya ke secret GitHub `GOOGLE_SERVICES_JSON`.
+3. Aktifkan Authentication (Email/Password), Cloud Firestore, dan Realtime Database.
+4. Tempel `firestore.rules` dan `database.rules.json` ke tab Rules masing-masing.
+5. Jika Realtime Database bukan di us-central1, isi `DATABASE_URL` di `Cloud.kt`.
+6. Untuk akun admin, jalankan `tools/set-admin.js`, lalu keluar dan masuk lagi di aplikasi.
+
+Jangan pernah mengunggah file service account ke repository atau memasukkannya ke APK.
+
+APK yang dihasilkan adalah build debug. Kunci debug berbeda di tiap build GitHub, jadi hapus versi lama sebelum memasang yang baru. Untuk rilis publik, siapkan signing sendiri.

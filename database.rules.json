@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "announcements": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true",
+      "$id": {
+        ".validate": "newData.hasChildren(['title', 'body', 'createdAt'])"
+      }
+    }
+  }
+}

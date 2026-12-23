@@ -1,0 +1,23 @@
+package com.soundify.ultra
+
+enum class Source { DEMO, DEVICE, CLOUD }
+
+data class Track(
+    val id: String,
+    val title: String,
+    val artist: String,
+    val uri: String,
+    val durationMs: Long,
+    val source: Source
+)
+
+data class Playlist(val id: String, val name: String, val trackIds: List<String>)
+
+data class Announcement(val id: String, val title: String, val body: String, val createdAt: Long)
+
+fun formatTime(ms: Long): String {
+    val total = (ms.coerceAtLeast(0L)) / 1000
+    val minutes = total / 60
+    val seconds = total % 60
+    return "$minutes:${seconds.toString().padStart(2, '0')}"
+}
