@@ -1,6 +1,22 @@
-# SOUNDIFY ULTRA expanded UI
-Expanded Compose UI starter: Home, live-search layout, library, profile/account, settings, player, queue, playlists, downloads, equalizer, notifications and admin announcement preview. Translucent floating mini-player and iPhone-inspired floating dock with soft gray outline, light/dark toggles and page transitions.
+# Spofy Organized Full UI
 
-Build: JDK 17 + Android SDK 35, `gradle assembleDebug`. Output: `app/build/outputs/apk/debug/app-debug.apk`.
+Android Kotlin + Jetpack Compose starter dengan navigasi rapi dan UI terstruktur.
 
-Production integrations still needed: Audius repository and live UI mapping, Media3 stream player, Firebase Google Auth/Firestore, and real FCM broadcast backend. The admin page currently previews locally only. See `ADMIN_BROADCAST_SETUP.md`.
+## Fitur UI
+- Beranda, Cari, Koleksi, Akun
+- Mini-player dan kontrol play/pause demo
+- Daftar lagu demo, playlist lokal in-memory, antrean
+- Profil, login demo, edit profil
+- Pengaturan tema gelap dan toggle notifikasi
+- Halaman notifikasi dan admin pengumuman lokal demo
+- Download, equalizer, about placeholder
+
+## Build
+Buka folder ini di Android Studio lalu Sync Gradle dan Build APK.
+
+## Penting
+Ini starter UI, bukan layanan musik produksi:
+- Login masih lokal/demo; belum Google Sign-In atau Firebase Auth.
+- Lagu/streaming masih data demo; belum memakai katalog atau API musik.
+- Admin announcement tersimpan dalam state aplikasi saja; broadcast ke semua user perlu backend aman, admin role, dan FCM.
+- Download/equalizer screen saat ini masih placeholder.
