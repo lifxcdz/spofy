@@ -1,26 +1,6 @@
-# SOUNDIFY ULTRA
+# SOUNDIFY ULTRA expanded UI
+Expanded Compose UI starter: Home, live-search layout, library, profile/account, settings, player, queue, playlists, downloads, equalizer, notifications and admin announcement preview. Translucent floating mini-player and iPhone-inspired floating dock with soft gray outline, light/dark toggles and page transitions.
 
-Android native music player starter project (Kotlin + Jetpack Compose), with iPhone-inspired light UI, Audius API repository scaffold, Google/Firebase integration placeholders, and GitHub Actions APK build.
+Build: JDK 17 + Android SDK 35, `gradle assembleDebug`. Output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Requirements
-- Android Studio (recent stable)
-- JDK 17
-- Android SDK (compile/target SDK 35)
-- An Audius API app/client configuration if required by the current API docs
-- Firebase project and `google-services.json` for Google login/cloud features
-
-## Build
-Open this project in Android Studio and sync Gradle.
-
-Debug APK:
-```bash
-./gradlew assembleDebug
-```
-APK output:
-`app/build/outputs/apk/debug/app-debug.apk`
-
-## GitHub Actions
-Workflow `.github/workflows/android.yml` builds the debug APK and uploads it as an artifact.
-
-## Notes
-This is a starter implementation, not a complete commercial streaming service. Audius catalog availability varies; only tracks authorized and available through the provider can be played. Google login and Firestore require Firebase setup. Add `google-services.json` to `app/` and enable Google Authentication in Firebase Console.
+Production integrations still needed: Audius repository and live UI mapping, Media3 stream player, Firebase Google Auth/Firestore, and real FCM broadcast backend. The admin page currently previews locally only. See `ADMIN_BROADCAST_SETUP.md`.
