@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.vector.ImageVector
 
 private val Ink = Color(0xFF101116)
 private val Panel = Color(0xFF1B1C23)
@@ -68,7 +69,10 @@ fun SpofyApp() {
     val fg = if (dark) White else Ink
     val muted = if (dark) Muted else Color(0xFF666775)
 
-    MaterialTheme(colorScheme = darkColorScheme(
+    MaterialTheme(colorScheme = if (dark) darkColorScheme(
+        background = bg, surface = card, primary = Accent,
+        onPrimary = Ink, onBackground = fg, onSurface = fg
+    ) else lightColorScheme(
         background = bg, surface = card, primary = Accent,
         onPrimary = Ink, onBackground = fg, onSurface = fg
     )) {
@@ -112,14 +116,14 @@ fun SpofyApp() {
                     }, { page = Page.PROFILE })
                     Page.SETTINGS -> SettingsScreen(dark, { dark = it }, notificationsEnabled,
                         { notificationsEnabled = it }, fg, muted, card, { page = Page.ACCOUNT })
-                    Page.NOTIFICATIONS -> NotificationsScreen(announcements, fg, muted, card) { page = Page.ACCOUNT }
+                    Page.NOTIFICATIONS -> NotificationsScreen(if (notificationsEnabled) announcements else emptyList(), fg, muted, card) { page = Page.ACCOUNT }
                     Page.ADMIN -> AdminScreen(announcements, fg, muted, card, { announcements = it }, { page = Page.ACCOUNT })
                     Page.PLAYLISTS -> PlaylistScreen(playlist, tracks, fg, muted, card,
-                        { playlist = playlist + it }, { page = Page.LIBRARY })
+                        { playlist = if (it in playlist) playlist else playlist + it }, { page = Page.LIBRARY })
                     Page.QUEUE -> QueueScreen(queue, fg, muted, card, { queue = it }, { page = Page.LIBRARY })
                     Page.DOWNLOADS -> SimpleScreen("Download", "Belum ada lagu offline.", Icons.Default.Download, fg, muted) { page = Page.LIBRARY }
                     Page.EQUALIZER -> SimpleScreen("Equalizer", "Pengaturan audio lanjutan dapat ditambahkan saat integrasi audio aktif.", Icons.Default.Equalizer, fg, muted) { page = Page.LIBRARY }
-                    Page.ABOUT -> SimpleScreen("Tentang Spofy", "Spofy • Music experience\\nVersi 1.0.0\\nUI starter project", Icons.Default.Info, fg, muted) { page = Page.ACCOUNT }
+                    Page.ABOUT -> SimpleScreen("Tentang Spofy", "Spofy • Music experience\nVersi 1.0.0\nUI starter project", Icons.Default.Info, fg, muted) { page = Page.ACCOUNT }
                 }
             }
         }
@@ -127,9 +131,14 @@ fun SpofyApp() {
 }
 
 @Composable
-fun NavItem(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, onClick: () -> Unit) {
-    NavigationBarItem(selected, onClick, icon = { Icon(icon, null) }, label = { Text(label) },
-        colors = NavigationBarItemDefaults.colors(selectedIconColor = Accent, selectedTextColor = Accent))
+fun NavItem(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        icon = { Icon(imageVector = icon, contentDescription = label) },
+        label = { Text(label) },
+        colors = NavigationBarItemDefaults.colors(selectedIconColor = Accent, selectedTextColor = Accent)
+    )
 }
 
 @Composable
@@ -263,7 +272,7 @@ fun AccountScreen(signed: Boolean, name: String, email: String, fg: Color, muted
 }
 
 @Composable
-fun MenuRow(title: String, desc: String, icon: androidx.compose.ui.graphics.vector.ImageVector, fg: Color, muted: Color, card: Color, click: () -> Unit) {
+fun MenuRow(title: String, desc: String, icon: ImageVector, fg: Color, muted: Color, card: Color, click: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp).background(card, RoundedCornerShape(16.dp))
         .clickable { click() }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = Accent, modifier = Modifier.size(25.dp))
@@ -276,11 +285,12 @@ fun MenuRow(title: String, desc: String, icon: androidx.compose.ui.graphics.vect
 }
 
 @Composable
-fun QuickTile(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, card: Color, fg: Color, click: () -> Unit) {
+fun RowScope.QuickTile(title: String, icon: ImageVector, card: Color, fg: Color, click: () -> Unit) {
     Column(Modifier.weight(1f).background(card, RoundedCornerShape(16.dp)).clickable { click() }.padding(15.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, null, tint = Accent, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.height(8.dp)); Text(title, color = fg, fontSize = 12.sp)
+        Spacer(Modifier.height(8.dp))
+        Text(title, color = fg, fontSize = 12.sp)
     }
 }
 
@@ -390,7 +400,7 @@ fun QueueScreen(queue: List<Track>, fg: Color, muted: Color, card: Color, update
 }
 
 @Composable
-fun SimpleScreen(title: String, desc: String, icon: androidx.compose.ui.graphics.vector.ImageVector, fg: Color, muted: Color, back: () -> Unit) {
+fun SimpleScreen(title: String, desc: String, icon: ImageVector, fg: Color, muted: Color, back: () -> Unit) {
     Column {
         Header(title, null, fg, muted, back)
         EmptyState(title, desc, fg, muted, icon)
@@ -398,7 +408,7 @@ fun SimpleScreen(title: String, desc: String, icon: androidx.compose.ui.graphics
 }
 
 @Composable
-fun EmptyState(title: String, desc: String, fg: Color, muted: Color, icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Default.MusicNote) {
+fun EmptyState(title: String, desc: String, fg: Color, muted: Color, icon: ImageVector = Icons.Default.MusicNote) {
     Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, null, tint = Accent, modifier = Modifier.size(50.dp))
         Spacer(Modifier.height(12.dp))
