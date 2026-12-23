@@ -20,13 +20,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -37,14 +33,12 @@ import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,7 +60,6 @@ import androidx.media3.common.Player
 fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
     val track = viewModel.current ?: return
     var picking by remember { mutableStateOf(false) }
-    var creating by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf<Float?>(null) }
     val rotation = remember { Animatable(0f) }
 
@@ -81,8 +74,8 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
 
     Column(
         Modifier.fillMaxSize()
-            .background(Ink)
-            .background(Brush.verticalGradient(listOf(artPair(track.id).second, Ink)))
+            .background(Background)
+            .background(Brush.verticalGradient(listOf(artPair(track.id).first, Background)))
             // Menahan sentuhan agar tidak tembus ke layar di belakang.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .statusBarsPadding().navigationBarsPadding()
@@ -101,11 +94,11 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             val disc = min(maxWidth, maxHeight) * 0.92f
             Box(
-                Modifier.size(disc).rotate(rotation.value % 360f).clip(CircleShape).background(Color(0xFF050508)),
+                Modifier.size(disc).rotate(rotation.value % 360f).clip(CircleShape).background(GlassStrong),
                 contentAlignment = Alignment.Center
             ) {
                 Artwork(track.id, disc * 0.66f, corner = disc * 0.33f)
-                Box(Modifier.size(disc * 0.08f).clip(CircleShape).background(Ink))
+                Box(Modifier.size(disc * 0.08f).clip(CircleShape).background(Background))
             }
         }
 
@@ -118,7 +111,7 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
             IconButton(onClick = { viewModel.toggleLike(track.id) }) {
                 Icon(
                     if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Sukai",
-                    tint = if (liked) Pink else Soft
+                    tint = if (liked) Red else Soft
                 )
             }
         }
@@ -133,7 +126,7 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
                 dragging = null
             },
             valueRange = 0f..length,
-            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Pink, inactiveTrackColor = PanelHigh)
+            colors = SliderDefaults.colors(thumbColor = Blue, activeTrackColor = Blue, inactiveTrackColor = GlassStrong)
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(formatTime(shown.toLong()), style = MaterialTheme.typography.bodySmall, color = Soft)
@@ -147,11 +140,11 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = viewModel::toggleShuffle) {
-                Icon(Icons.Rounded.Shuffle, "Acak", tint = if (viewModel.shuffle) Pink else Soft)
+                Icon(Icons.Rounded.Shuffle, "Acak", tint = if (viewModel.shuffle) Blue else Soft)
             }
             IconButton(onClick = viewModel::previous) { Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", Modifier.size(38.dp)) }
             Box(
-                Modifier.size(76.dp).clip(CircleShape).background(AccentBrush).clickable(onClick = viewModel::toggle),
+                Modifier.size(76.dp).clip(CircleShape).background(Blue).clickable(onClick = viewModel::toggle),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -164,40 +157,11 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
                 Icon(
                     if (viewModel.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                     "Ulangi",
-                    tint = if (viewModel.repeatMode == Player.REPEAT_MODE_OFF) Soft else Pink
+                    tint = if (viewModel.repeatMode == Player.REPEAT_MODE_OFF) Soft else Blue
                 )
             }
         }
     }
 
-    if (picking) AlertDialog(
-        onDismissRequest = { picking = false },
-        title = { Text("Tambah ke playlist") },
-        text = {
-            LazyColumn {
-                if (viewModel.playlists.isEmpty()) item { Text("Belum ada playlist.", color = Soft) }
-                items(viewModel.playlists, key = { it.id }) { playlist ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { viewModel.togglePlaylistTrack(playlist.id, track.id) }
-                            .padding(vertical = 14.dp)
-                    ) {
-                        Text(playlist.name, Modifier.weight(1f))
-                        if (track.id in playlist.trackIds) Icon(Icons.Rounded.Check, "Sudah ada", tint = Pink)
-                    }
-                }
-                item {
-                    TextButton(onClick = { creating = true }) {
-                        Icon(Icons.Rounded.Add, null)
-                        Text("Playlist baru")
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { picking = false }) { Text("Selesai") } }
-    )
-
-    if (creating) NameDialog(onDismiss = { creating = false }) {
-        viewModel.createPlaylist(it)
-        creating = false
-    }
+    if (picking) TrackSheet(track, viewModel, onDismiss = { picking = false })
 }

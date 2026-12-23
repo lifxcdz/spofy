@@ -1,8 +1,8 @@
 <resources>
-    <color name="ink">#FF0B0B12</color>
-    <color name="violet">#FF8B6CFF</color>
-    <style name="Theme.Spofy" parent="android:Theme.Material.NoActionBar">
+    <color name="ink">#FFEFF3FD</color>
+    <color name="brand">#FF0A37FF</color>
+    <style name="Theme.Spofy" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/ink</item>
-        <item name="android:colorAccent">@color/violet</item>
+        <item name="android:colorAccent">@color/brand</item>
     </style>
 </resources>

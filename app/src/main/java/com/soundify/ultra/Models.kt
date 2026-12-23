@@ -1,6 +1,6 @@
 package com.soundify.ultra
 
-enum class Source { DEMO, DEVICE, CLOUD }
+enum class Source { DEVICE, CLOUD }
 
 data class Track(
     val id: String,

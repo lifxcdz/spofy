@@ -13,17 +13,16 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +54,7 @@ fun ProfileScreen(viewModel: AppViewModel) {
     ) {
         item {
             Column(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(92.dp).clip(CircleShape).background(AccentBrush), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(92.dp).clip(CircleShape).background(Blue), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Person, null, Modifier.size(48.dp), tint = Color.White)
                 }
                 Spacer(Modifier.height(10.dp))
@@ -76,27 +75,23 @@ fun ProfileScreen(viewModel: AppViewModel) {
             }
         }
         item {
-            Card("Timer tidur") {
-                Text(
-                    if (viewModel.sleepMinutes == 0) "Musik tidak akan berhenti otomatis."
-                    else "Musik berhenti ${viewModel.sleepMinutes} menit setelah timer dipasang.",
-                    color = Soft
-                )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(listOf(0, 15, 30, 45, 60)) { minutes ->
-                        FilterChip(
-                            selected = viewModel.sleepMinutes == minutes,
-                            onClick = { viewModel.sleep(minutes) },
-                            label = { Text(if (minutes == 0) "Mati" else "$minutes mnt") }
-                        )
-                    }
+            Text("TIMER TIDUR", style = MaterialTheme.typography.bodySmall, color = Soft, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+            MenuGroup {
+                val options = listOf(0, 15, 30, 45, 60)
+                options.forEach { minutes ->
+                    MenuRow(
+                        if (minutes == 0) "Mati" else "$minutes menit",
+                        if (viewModel.sleepMinutes == minutes) Icons.Rounded.Check else null,
+                        if (viewModel.sleepMinutes == minutes) Blue else Label
+                    ) { viewModel.sleep(minutes) }
+                    if (minutes != options.last()) HorizontalDivider(Modifier.padding(start = 16.dp), color = Hairline)
                 }
             }
         }
         if (viewModel.admin) item { AdminPanel(viewModel) }
         item {
             Card("Tentang") {
-                Text("Spofy 2.0. Lagu demo adalah instrumental yang dibuat langsung oleh aplikasi.", color = Soft)
+                Text("Spofy 2.1. Memutar musik dari HP dan katalog online.", color = Soft)
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -106,7 +101,7 @@ fun ProfileScreen(viewModel: AppViewModel) {
 @Composable
 private fun Card(title: String, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel).padding(18.dp),
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)

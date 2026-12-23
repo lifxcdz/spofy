@@ -16,7 +16,6 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
-import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -29,8 +28,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val cloud = Cloud(application)
     val cloudAvailable: Boolean = cloud.available
 
-    var demoTracks by mutableStateOf(emptyList<Track>())
-        private set
     var deviceTracks by mutableStateOf(emptyList<Track>())
         private set
     var deviceAllowed by mutableStateOf(DeviceMusic.allowed(application))
@@ -69,7 +66,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var message by mutableStateOf<String?>(null)
 
-    val allTracks: List<Track> get() = demoTracks + cloudTracks + deviceTracks
+    val allTracks: List<Track> get() = cloudTracks + deviceTracks
 
     private var controller: MediaController? = null
     private val controllerFuture: ListenableFuture<MediaController>
@@ -93,11 +90,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }.onFailure { message = "Pemutar gagal dijalankan." }
         }, ContextCompat.getMainExecutor(application))
 
-        viewModelScope.launch {
-            demoTracks = withContext(Dispatchers.IO) {
-                runCatching { DemoSynth.tracks(File(application.filesDir, "demo")) }.getOrDefault(emptyList())
-            }
-        }
         refreshDevice()
         viewModelScope.launch {
             while (isActive) {
@@ -136,7 +128,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 uri = it.requestMetadata.mediaUri?.toString().orEmpty(),
                 durationMs = duration,
                 source = when {
-                    it.mediaId.startsWith("demo_") -> Source.DEMO
                     it.mediaId.startsWith("cloud_") -> Source.CLOUD
                     else -> Source.DEVICE
                 }
