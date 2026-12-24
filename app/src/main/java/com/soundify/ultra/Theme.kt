@@ -6,6 +6,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -29,6 +31,37 @@ private val artColors = listOf(
 
 fun artPair(seed: String): Pair<Color, Color> = artColors[Math.floorMod(seed.hashCode(), artColors.size)]
 
+private val Inter = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+    Font(R.font.inter_extrabold, FontWeight.ExtraBold),
+    Font(R.font.inter_black, FontWeight.Black)
+)
+
+private fun style(size: Int, line: Int, weight: FontWeight, spacing: Double = 0.0) = TextStyle(
+    fontFamily = Inter, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, letterSpacing = spacing.sp
+)
+
+private val appTypography = Typography(
+    displayLarge = style(52, 60, FontWeight.Black, -1.2),
+    displayMedium = style(44, 52, FontWeight.Black, -1.0),
+    displaySmall = style(36, 44, FontWeight.ExtraBold, -0.8),
+    headlineLarge = style(33, 40, FontWeight.ExtraBold, -1.0),
+    headlineMedium = style(28, 34, FontWeight.ExtraBold, -0.7),
+    headlineSmall = style(23, 28, FontWeight.ExtraBold, -0.6),
+    titleLarge = style(21, 26, FontWeight.Bold, -0.5),
+    titleMedium = style(16, 21, FontWeight.SemiBold, -0.2),
+    titleSmall = style(14, 19, FontWeight.SemiBold),
+    bodyLarge = style(16, 22, FontWeight.Normal, -0.1),
+    bodyMedium = style(15, 21, FontWeight.Normal, -0.1),
+    bodySmall = style(13, 17, FontWeight.Normal),
+    labelLarge = style(14, 19, FontWeight.SemiBold),
+    labelMedium = style(12, 16, FontWeight.Medium),
+    labelSmall = style(11, 15, FontWeight.Medium)
+)
+
 @Composable
 fun SpofyTheme(content: @Composable () -> Unit) {
     MaterialTheme(
@@ -43,14 +76,7 @@ fun SpofyTheme(content: @Composable () -> Unit) {
             surfaceContainerHigh = Color(0xFFF6F8FE), surfaceContainerHighest = Color(0xFFE4E9F8),
             outline = Color(0xFFB4BBD6)
         ),
-        typography = Typography(
-            headlineLarge = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, letterSpacing = (-0.8).sp),
-            headlineSmall = TextStyle(fontSize = 24.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp),
-            titleLarge = TextStyle(fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
-            titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
-            bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 21.sp),
-            bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 17.sp)
-        ),
+        typography = appTypography,
         content = content
     )
 }

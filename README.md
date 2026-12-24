@@ -1,9 +1,11 @@
-# Spofy 2.1
+# Spofy 2.2
 
 Pemutar musik Android (Kotlin, Jetpack Compose, Media3).
 
 ## Fitur
 - Tampilan terang bergaya iOS dengan panel kaca
+- Lagu trending dari Audius (butuh internet, artis dicantumkan)
+- Font Inter (lisensi di licenses/)
 - Memutar musik yang ada di HP
 - Putar di latar belakang dengan kontrol notifikasi dan layar kunci
 - Acak, ulangi, geser posisi, timer tidur

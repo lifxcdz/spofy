@@ -1,6 +1,6 @@
 package com.soundify.ultra
 
-enum class Source { DEVICE, CLOUD }
+enum class Source { DEVICE, CLOUD, AUDIUS }
 
 data class Track(
     val id: String,
@@ -8,7 +8,8 @@ data class Track(
     val artist: String,
     val uri: String,
     val durationMs: Long,
-    val source: Source
+    val source: Source,
+    val artwork: String? = null
 )
 
 data class Playlist(val id: String, val name: String, val trackIds: List<String>)

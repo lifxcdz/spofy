@@ -34,6 +34,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var cloudTracks by mutableStateOf(emptyList<Track>())
         private set
+    var trending by mutableStateOf(emptyList<Track>())
+        private set
+    var trendingLoading by mutableStateOf(false)
+        private set
+    var trendingFailed by mutableStateOf(false)
+        private set
+    private var saved by mutableStateOf(store.saved())
     var news by mutableStateOf(emptyList<Announcement>())
         private set
     var likes by mutableStateOf(store.likes())
@@ -66,7 +73,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var message by mutableStateOf<String?>(null)
 
-    val allTracks: List<Track> get() = cloudTracks + deviceTracks
+    val allTracks: List<Track> get() = (trending + cloudTracks + deviceTracks + saved).distinctBy { it.id }
+    val ownTracks: List<Track> get() = cloudTracks + deviceTracks
 
     private var controller: MediaController? = null
     private val controllerFuture: ListenableFuture<MediaController>
@@ -91,6 +99,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }, ContextCompat.getMainExecutor(application))
 
         refreshDevice()
+        refreshTrending()
         viewModelScope.launch {
             while (isActive) {
                 controller?.let { position = it.currentPosition.coerceAtLeast(0L) }
@@ -129,15 +138,38 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 durationMs = duration,
                 source = when {
                     it.mediaId.startsWith("cloud_") -> Source.CLOUD
+                    it.mediaId.startsWith("audius_") -> Source.AUDIUS
                     else -> Source.DEVICE
-                }
+                },
+                artwork = it.mediaMetadata.artworkUri?.toString()
             )
         }
-        if (track != null && track.id != current?.id) {
+        val changed = track != null && track.id != current?.id
+        current = track
+        if (track != null && changed) {
             recent = (listOf(track.id) + recent.filter { it != track.id }).take(20)
             store.saveRecent(recent)
+            remember(track.id)
         }
-        current = track
+    }
+
+    fun refreshTrending() {
+        if (trendingLoading) return
+        trendingLoading = true
+        trendingFailed = false
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { Audius.trending() } }
+            result.onSuccess { trending = it }
+            trendingFailed = result.isFailure
+            trendingLoading = false
+        }
+    }
+
+    private fun remember(id: String) {
+        val track = allTracks.firstOrNull { it.id == id } ?: current?.takeIf { it.id == id } ?: return
+        if (track.source != Source.AUDIUS || saved.any { it.id == id }) return
+        saved = (listOf(track) + saved).take(300)
+        store.saveTracks(saved)
     }
 
     fun refreshDevice() {
@@ -160,7 +192,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 .setMediaId(item.id)
                 .setUri(uri)
                 .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
-                .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title).setArtist(item.artist).build())
+                .setMediaMetadata(
+                    MediaMetadata.Builder().setTitle(item.title).setArtist(item.artist)
+                        .setArtworkUri(item.artwork?.let { Uri.parse(it) })
+                        .build()
+                )
                 .build()
         }
         player.setMediaItems(items, list.indexOfFirst { it.id == track.id }, 0L)
@@ -218,6 +254,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleLike(id: String) {
+        remember(id)
         likes = if (id in likes) likes - id else listOf(id) + likes
         store.saveLikes(likes)
     }
@@ -229,10 +266,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deletePlaylist(id: String) = updatePlaylists(playlists.filter { it.id != id })
 
-    fun togglePlaylistTrack(playlistId: String, trackId: String) = updatePlaylists(playlists.map {
-        if (it.id != playlistId) it
-        else it.copy(trackIds = if (trackId in it.trackIds) it.trackIds - trackId else it.trackIds + trackId)
-    })
+    fun togglePlaylistTrack(playlistId: String, trackId: String) {
+        remember(trackId)
+        updatePlaylists(playlists.map {
+            if (it.id != playlistId) it
+            else it.copy(trackIds = if (trackId in it.trackIds) it.trackIds - trackId else it.trackIds + trackId)
+        })
+    }
 
     private fun updatePlaylists(value: List<Playlist>) {
         playlists = value

@@ -53,9 +53,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 
 /** Permukaan kaca: putih tembus pandang dengan garis tepi terang. */
 fun Modifier.glass(shape: Shape, color: Color = Glass): Modifier =
@@ -100,13 +102,14 @@ fun WaveBackground() {
 }
 
 @Composable
-fun Artwork(seed: String, size: Dp, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
+fun Artwork(seed: String, size: Dp, modifier: Modifier = Modifier, corner: Dp = 14.dp, url: String? = null) {
     val (light, dark) = artPair(seed)
     Box(
         modifier.size(size).clip(RoundedCornerShape(corner)).background(Brush.linearGradient(listOf(light, dark))),
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(size * 0.46f))
+        if (url != null) AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
 
@@ -149,7 +152,7 @@ fun TrackRow(track: Track, viewModel: AppViewModel, queue: List<Track>, first: B
             Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Artwork(track.id, 56.dp)
+            Artwork(track.id, 56.dp, url = track.artwork)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -185,7 +188,7 @@ fun TrackSheet(track: Track, viewModel: AppViewModel, onDismiss: () -> Unit) {
                 .padding(horizontal = 18.dp, vertical = 8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Artwork(track.id, 56.dp)
+                Artwork(track.id, 56.dp, url = track.artwork)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

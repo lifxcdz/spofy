@@ -41,8 +41,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import java.util.Calendar
 
 private fun greeting(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
@@ -60,9 +62,11 @@ fun HomeScreen(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onRecent: () -> Unit,
+    onTrending: () -> Unit,
     onAllowMusic: () -> Unit
 ) {
-    val catalog = viewModel.allTracks
+    val catalog = viewModel.ownTracks
+    val trending = viewModel.trending
     val recent = viewModel.tracksFor(viewModel.recent).take(4)
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -91,7 +95,24 @@ fun HomeScreen(
                 }
             }
         }
-        item { SectionTitle("Jelajahi", onSeeAll = onSearch) }
+        item { SectionTitle("Sedang trending", accent = true, onSeeAll = if (trending.isEmpty()) null else onTrending) }
+        item {
+            when {
+                trending.isNotEmpty() -> Column {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        items(trending.take(12), key = { it.id }) { track ->
+                            ExploreCard(track) { viewModel.play(track, trending) }
+                        }
+                    }
+                    Text("Sumber: Audius", style = MaterialTheme.typography.bodySmall, color = Soft, modifier = Modifier.padding(top = 8.dp))
+                }
+                viewModel.trendingFailed -> EmptyState("Trending gagal dimuat", "Periksa koneksi internet Anda.") {
+                    Button(onClick = viewModel::refreshTrending) { Text("Coba lagi") }
+                }
+                else -> EmptyState("Memuat trending", "Mengambil lagu dari Audius...")
+            }
+        }
+        item { SectionTitle("Musik Anda", onSeeAll = onSearch) }
         item {
             if (catalog.isEmpty()) {
                 if (viewModel.deviceAllowed) {
@@ -224,6 +245,8 @@ private fun ExploreCard(track: Track, onClick: () -> Unit) {
         Modifier.size(width = 148.dp, height = 172.dp).clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(light, dark))).clickable(onClick = onClick)
     ) {
+        val artwork = track.artwork
+        if (artwork != null) AsyncImage(artwork, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
@@ -236,12 +259,12 @@ private fun ExploreCard(track: Track, onClick: () -> Unit) {
             }
             drawPath(wave, Color(0x40FFFFFF))
         }
-        Icon(
+        if (artwork == null) Icon(
             Icons.Rounded.MusicNote, null, tint = Color.White,
             modifier = Modifier.align(Alignment.Center).padding(bottom = 30.dp).size(70.dp)
         )
         Row(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color(0x66FFFFFF)).padding(12.dp),
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color(0xCCFFFFFF)).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {

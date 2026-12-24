@@ -97,7 +97,7 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
                 Modifier.size(disc).rotate(rotation.value % 360f).clip(CircleShape).background(GlassStrong),
                 contentAlignment = Alignment.Center
             ) {
-                Artwork(track.id, disc * 0.66f, corner = disc * 0.33f)
+                Artwork(track.id, disc * 0.66f, corner = disc * 0.33f, url = track.artwork)
                 Box(Modifier.size(disc * 0.08f).clip(CircleShape).background(Background))
             }
         }

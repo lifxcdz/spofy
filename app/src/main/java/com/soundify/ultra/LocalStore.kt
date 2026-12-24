@@ -13,6 +13,29 @@ class LocalStore(context: Context) {
     fun recent(): List<String> = readList("recent")
     fun saveRecent(ids: List<String>) = writeList("recent", ids)
 
+    /** Data lagu online disimpan agar tetap ada di koleksi walau sudah keluar dari daftar trending. */
+    fun saved(): List<Track> = runCatching {
+        val array = JSONArray(prefs.getString("saved", "[]"))
+        List(array.length()) { index ->
+            val item = array.getJSONObject(index)
+            Track(
+                item.getString("id"), item.getString("title"), item.getString("artist"), item.getString("uri"),
+                item.getLong("duration"), Source.AUDIUS, item.optString("artwork").ifEmpty { null }
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    fun saveTracks(tracks: List<Track>) {
+        val array = JSONArray()
+        tracks.forEach {
+            array.put(
+                JSONObject().put("id", it.id).put("title", it.title).put("artist", it.artist)
+                    .put("uri", it.uri).put("duration", it.durationMs).put("artwork", it.artwork.orEmpty())
+            )
+        }
+        prefs.edit().putString("saved", array.toString()).apply()
+    }
+
     fun playlists(): List<Playlist> = runCatching {
         val array = JSONArray(prefs.getString("playlists", "[]"))
         List(array.length()) { index ->

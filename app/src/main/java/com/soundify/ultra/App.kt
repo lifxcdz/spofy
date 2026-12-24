@@ -101,6 +101,10 @@ fun SpofyApp(viewModel: AppViewModel) {
                             collection = "recent"
                             tab = Tab.LIBRARY
                         },
+                        onTrending = {
+                            collection = "trending"
+                            tab = Tab.LIBRARY
+                        },
                         onAllowMusic = allowMusic
                     )
                     Tab.SEARCH -> SearchScreen(viewModel)
@@ -134,7 +138,7 @@ private fun MiniPlayer(viewModel: AppViewModel, onOpen: () -> Unit) {
     val track = viewModel.current ?: return
     Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(26.dp)).clickable(onClick = onOpen)) {
         Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Artwork(track.id, 50.dp)
+            Artwork(track.id, 50.dp, url = track.artwork)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
