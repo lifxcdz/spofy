@@ -35,6 +35,8 @@ object SleepTimer {
 
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private val tracker = Handler(Looper.getMainLooper())
+    private var tick: Runnable? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -71,6 +73,28 @@ class PlaybackService : MediaSessionService() {
             })
             .build()
         SleepTimer.onExpire = { player.pause() }
+
+        val stats = Stats(this)
+        tick = object : Runnable {
+            override fun run() {
+                val item = player.currentMediaItem
+                if (player.isPlaying && item != null) {
+                    stats.add(
+                        Track(
+                            item.mediaId,
+                            item.mediaMetadata.title?.toString().orEmpty(),
+                            item.mediaMetadata.artist?.toString().orEmpty(),
+                            item.localConfiguration?.uri?.toString().orEmpty(),
+                            player.duration.coerceAtLeast(0L),
+                            sourceOf(item.mediaId),
+                            item.mediaMetadata.artworkUri?.toString()
+                        ),
+                        10
+                    )
+                }
+                tracker.postDelayed(this, 10_000L)
+            }
+        }.also { tracker.postDelayed(it, 10_000L) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -81,6 +105,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        tick?.let { tracker.removeCallbacks(it) }
         SleepTimer.start(0)
         SleepTimer.onExpire = null
         session?.let {

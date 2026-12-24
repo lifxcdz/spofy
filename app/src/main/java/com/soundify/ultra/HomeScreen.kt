@@ -63,11 +63,15 @@ fun HomeScreen(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onRecent: () -> Unit,
-    onAllowMusic: () -> Unit,
     onIndo: () -> Unit,
     onVideo: (Video, List<Video>) -> Unit
 ) {
-    val catalog = viewModel.ownTracks
+    val shelves = listOf(
+        "Trending Audius" to viewModel.trending,
+        "Radio Indonesia (langsung)" to viewModel.radio,
+        "Netlabel Internet Archive" to viewModel.archive,
+        "Katalog Spofy" to viewModel.cloudTracks
+    ).filter { it.second.isNotEmpty() }
     val indo = viewModel.homeVideos
     val recent = viewModel.tracksFor(viewModel.recent).take(4)
     LazyColumn(
@@ -120,20 +124,18 @@ fun HomeScreen(
                 else -> EmptyState("Memuat lagu Indonesia", "Mengambil daftar dari YouTube...")
             }
         }
-        item { SectionTitle("Musik Anda", onSeeAll = onSearch) }
-        item {
-            if (catalog.isEmpty()) {
-                if (viewModel.deviceAllowed) {
-                    EmptyState("Belum ada lagu", "Simpan file musik ke HP, lalu buka lagi Spofy.")
-                } else {
-                    EmptyState("Tampilkan musik Anda", "Izinkan Spofy membaca file audio di HP.") {
-                        Button(onClick = onAllowMusic) { Text("Izinkan akses musik") }
-                    }
-                }
-            } else {
+        if (shelves.isEmpty()) item {
+            SectionTitle("Musik")
+            EmptyState("Memuat lagu", "Periksa internet bila daftar tidak muncul.") {
+                Button(onClick = viewModel::loadCatalog) { Text("Muat ulang") }
+            }
+        }
+        shelves.forEach { (title, list) ->
+            item { SectionTitle(title, onSeeAll = onSearch) }
+            item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    items(catalog.take(12), key = { it.id }) { track ->
-                        ExploreCard(track) { viewModel.play(track, catalog) }
+                    items(list.take(20), key = { it.id }) { track ->
+                        ExploreCard(track) { viewModel.play(track, list) }
                     }
                 }
             }
@@ -155,7 +157,7 @@ private fun HeroPager(viewModel: AppViewModel, onVideo: (Video, List<Video>) -> 
         Mix("LAGU INDONESIA", "Biarkan musik\nyang bercerita.", all),
         Mix("DISUKAI", "Lagu yang\nkamu cintai.", viewModel.tracksFor(viewModel.likes)),
         Mix("TERAKHIR", "Lanjutkan yang\nkemarin.", viewModel.tracksFor(viewModel.recent)),
-        Mix("DI HP", "Koleksimu,\ntanpa internet.", viewModel.deviceTracks)
+        Mix("RADIO", "Siaran langsung,\nkapan saja.", viewModel.radio)
     )
     val state = rememberPagerState(pageCount = { mixes.size })
     Box {

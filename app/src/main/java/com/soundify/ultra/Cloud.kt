@@ -14,9 +14,11 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ServerValue
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
 
 /** Semua akses Firebase ada di sini. Tanpa google-services.json, aplikasi tetap jalan dalam mode lokal. */
@@ -100,7 +102,7 @@ class Cloud(private val context: Context) {
     private fun saveProfile() {
         val user = auth?.currentUser ?: return
         store?.collection("users")?.document(user.uid)
-            ?.set(mapOf("email" to user.email, "updatedAt" to System.currentTimeMillis()))
+            ?.set(mapOf("email" to user.email, "updatedAt" to System.currentTimeMillis()), SetOptions.merge())
     }
 
     suspend fun resetPassword(email: String) {
@@ -124,6 +126,40 @@ class Cloud(private val context: Context) {
         checkNotNull(store) { NOT_READY }.collection("tracks")
             .add(mapOf("title" to title, "artist" to artist, "url" to url))
             .await()
+    }
+
+    suspend fun backup(data: Map<String, String>) {
+        val user = checkNotNull(auth?.currentUser) { "Masuk ke akun dulu." }
+        checkNotNull(store) { NOT_READY }.collection("users").document(user.uid).set(data, SetOptions.merge()).await()
+    }
+
+    suspend fun restore(): Map<String, String> {
+        val user = checkNotNull(auth?.currentUser) { "Masuk ke akun dulu." }
+        val document = checkNotNull(store) { NOT_READY }.collection("users").document(user.uid).get().await()
+        return document.data.orEmpty().mapNotNull { (key, value) -> (value as? String)?.let { key to it } }.toMap()
+    }
+
+    private fun room(code: String): DatabaseReference? = announcements?.root?.child("rooms")?.child(code)
+
+    suspend fun writeRoom(code: String, data: Map<String, Any>) {
+        val user = checkNotNull(auth?.currentUser) { "Masuk ke akun dulu." }
+        checkNotNull(room(code)) { "Realtime Database belum disiapkan." }
+            .setValue(data + mapOf("host" to user.uid, "at" to ServerValue.TIMESTAMP)).await()
+    }
+
+    /** Mengembalikan fungsi untuk berhenti memantau ruang. */
+    fun watchRoom(code: String, onData: (DataSnapshot) -> Unit, onError: () -> Unit): () -> Unit {
+        val reference = room(code) ?: return {}
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) = onData(snapshot)
+            override fun onCancelled(error: DatabaseError) = onError()
+        }
+        reference.addValueEventListener(listener)
+        return { reference.removeEventListener(listener) }
+    }
+
+    fun closeRoom(code: String) {
+        room(code)?.removeValue()
     }
 
     companion object {

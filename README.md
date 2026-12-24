@@ -1,4 +1,4 @@
-# Spofy 2.5
+# Spofy 3.0
 
 Pemutar musik Android (Kotlin, Jetpack Compose, Media3).
 
@@ -6,7 +6,9 @@ Pemutar musik Android (Kotlin, Jetpack Compose, Media3).
 - Tampilan terang bergaya iOS dengan panel kaca
 - Lagu Indonesia di Beranda dan tab Indo (per genre dan pencarian) lewat pemutar resmi YouTube;
   tidak memutar di latar belakang. API key tertanam di `YouTube.kt`: jaga repository tetap private.
-- Memutar musik yang ada di HP
+- Lagu dari Audius, netlabel Internet Archive, dan radio Indonesia (bisa di latar belakang)
+- Profil: menit harian, streak, grafik pekan, kilas balik, pola dengar, Tebak Lagu, Titik Temu
+- Dengar Bersama dan cadangan akun (butuh Firebase; pasang ulang rules)
 - Putar di latar belakang dengan kontrol notifikasi dan layar kunci
 - Acak, ulangi, geser posisi, timer tidur
 - Lagu disukai, playlist, riwayat, pencarian dan filter

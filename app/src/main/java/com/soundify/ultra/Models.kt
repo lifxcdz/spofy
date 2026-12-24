@@ -1,6 +1,13 @@
 package com.soundify.ultra
 
-enum class Source { DEVICE, CLOUD, AUDIUS }
+enum class Source { CLOUD, AUDIUS, ARCHIVE, RADIO }
+
+fun sourceOf(id: String): Source = when {
+    id.startsWith("cloud_") -> Source.CLOUD
+    id.startsWith("ia_") -> Source.ARCHIVE
+    id.startsWith("radio_") -> Source.RADIO
+    else -> Source.AUDIUS
+}
 
 data class Track(
     val id: String,

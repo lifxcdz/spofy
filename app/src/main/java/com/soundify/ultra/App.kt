@@ -1,7 +1,5 @@
 package com.soundify.ultra
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -62,7 +60,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
     SEARCH("Cari", Icons.Rounded.Search),
     INDO("Indo", Icons.Rounded.SmartDisplay),
     LIBRARY("Koleksi", Icons.Rounded.LibraryMusic),
-    PROFILE("Profil", Icons.Rounded.Person)
+    PROFILE("Kamu", Icons.Rounded.Person)
 }
 
 @Composable
@@ -70,10 +68,6 @@ fun SpofyApp(viewModel: AppViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var collection by rememberSaveable { mutableStateOf<String?>(null) }
     var playerOpen by rememberSaveable { mutableStateOf(false) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.refreshDevice()
-        else viewModel.message = "Izin audio ditolak. Aktifkan lewat Pengaturan HP, Aplikasi, Spofy, Izin."
-    }
     val rubber = rememberRubber()
     var video by remember { mutableStateOf<Video?>(null) }
     var videoQueue by remember { mutableStateOf(emptyList<Video>()) }
@@ -82,7 +76,6 @@ fun SpofyApp(viewModel: AppViewModel) {
         video = selected
         videoQueue = queue
     }
-    val allowMusic: () -> Unit = { permission.launch(DeviceMusic.permission) }
 
     Box(Modifier.fillMaxSize()) {
         WaveBackground()
@@ -123,13 +116,12 @@ fun SpofyApp(viewModel: AppViewModel) {
                             collection = "recent"
                             tab = Tab.LIBRARY
                         },
-                        onAllowMusic = allowMusic,
                         onIndo = { tab = Tab.INDO },
                         onVideo = playVideo
                     )
                     Tab.SEARCH -> SearchScreen(viewModel)
                     Tab.INDO -> IndoScreen(viewModel, playVideo)
-                    Tab.LIBRARY -> LibraryScreen(viewModel, collection, { collection = it }, allowMusic)
+                    Tab.LIBRARY -> LibraryScreen(viewModel, collection, { collection = it })
                     Tab.PROFILE -> ProfileScreen(viewModel)
                 }
             }

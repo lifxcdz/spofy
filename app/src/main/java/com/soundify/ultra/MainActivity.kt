@@ -20,14 +20,9 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         // Android 13+ perlu izin agar notifikasi pengumuman bisa tampil.
-        if (savedInstanceState == null && viewModel.cloudAvailable && Build.VERSION.SDK_INT >= 33) {
+        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 10)
         }
         setContent { SpofyTheme { SpofyApp(viewModel) } }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        viewModel.refreshDevice()
     }
 }

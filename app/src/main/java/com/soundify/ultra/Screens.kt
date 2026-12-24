@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -51,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -60,10 +63,10 @@ val screenPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, botto
 fun SearchScreen(viewModel: AppViewModel) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf<Source?>(null) }
-    val results = viewModel.allTracks.filter {
-        (filter == null || it.source == filter) &&
-            (it.title.contains(query.trim(), true) || it.artist.contains(query.trim(), true))
-    }
+    var genre by rememberSaveable { mutableStateOf("") }
+    // Tanpa kata kunci dan saringan, tampilkan semua yang sudah dimuat.
+    val idle = query.isBlank() && genre.isEmpty()
+    val results = if (idle) viewModel.allTracks.filter { filter == null || it.source == filter } else viewModel.explore
     LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding) {
         item {
             Text("Cari", style = MaterialTheme.typography.headlineLarge)
@@ -72,21 +75,54 @@ fun SearchScreen(viewModel: AppViewModel) {
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Judul lagu atau artis") },
+                placeholder = { Text("Judul lagu, artis, atau radio") },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Hapus") }
                 },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    genre = ""
+                    viewModel.search(filter, query, "")
+                }),
                 shape = RoundedCornerShape(18.dp),
                 singleLine = true
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-                items(listOf(null to "Semua", Source.DEVICE to "Di HP", Source.CLOUD to "Online")) { (source, label) ->
-                    FilterChip(selected = filter == source, onClick = { filter = source }, label = { Text(label) })
+            val sources = listOf(
+                null to "Semua", Source.AUDIUS to "Audius", Source.ARCHIVE to "Arsip",
+                Source.RADIO to "Radio", Source.CLOUD to "Spofy"
+            )
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                items(sources) { (source, label) ->
+                    FilterChip(
+                        selected = filter == source,
+                        onClick = {
+                            filter = source
+                            if (!idle) viewModel.search(source, query, genre)
+                        },
+                        label = { Text(label) }
+                    )
+                }
+            }
+            val genres = listOf("Pop", "Rock", "Electronic", "Hip-Hop/Rap", "R&B/Soul", "Lo-Fi", "Acoustic", "Jazz")
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                items(genres) { name ->
+                    FilterChip(
+                        selected = genre == name,
+                        onClick = {
+                            genre = if (genre == name) "" else name
+                            query = ""
+                            if (genre.isNotEmpty()) viewModel.search(filter, "", genre)
+                        },
+                        label = { Text(name) }
+                    )
                 }
             }
         }
-        if (results.isEmpty()) item { EmptyState("Tidak ada hasil", "Coba kata kunci atau filter lain.") }
+        if (!idle && viewModel.exploreLoading) item { Text("Mencari...", color = Soft) }
+        else if (results.isEmpty()) item {
+            EmptyState("Tidak ada hasil", "Tekan tombol cari di keyboard, atau coba saringan lain.")
+        }
         itemsIndexed(results, key = { _, track -> track.id }) { index, track ->
             TrackRow(track, viewModel, results, index == 0, index == results.lastIndex)
         }
@@ -94,7 +130,7 @@ fun SearchScreen(viewModel: AppViewModel) {
 }
 
 @Composable
-fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) -> Unit, onAllowMusic: () -> Unit) {
+fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) -> Unit) {
     var creating by remember { mutableStateOf(false) }
     BackHandler(enabled = opened != null) { onOpen(null) }
 
@@ -103,14 +139,14 @@ fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) ->
         val playlist = viewModel.playlists.firstOrNull { it.id == selected }
         val title = when (selected) {
             "liked" -> "Lagu disukai"
-            "device" -> "Musik di HP"
+            "radio" -> "Radio Indonesia"
             "recent" -> "Baru diputar"
             "trending" -> "Sedang trending"
             else -> playlist?.name ?: "Playlist"
         }
         val tracks = when (selected) {
             "liked" -> viewModel.tracksFor(viewModel.likes)
-            "device" -> viewModel.deviceTracks
+            "radio" -> viewModel.radio
             "recent" -> viewModel.tracksFor(viewModel.recent)
             "trending" -> viewModel.trending
             else -> viewModel.tracksFor(playlist?.trackIds.orEmpty())
@@ -134,7 +170,7 @@ fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) ->
             if (tracks.isEmpty()) item {
                 EmptyState(
                     "Masih kosong",
-                    if (selected == "device") "Belum ada file musik yang ditemukan."
+                    if (selected == "radio") "Radio belum termuat."
                     else "Tambahkan lagu dari tombol di layar pemutar."
                 )
             }
@@ -148,18 +184,8 @@ fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) ->
                 Text("Koleksi", style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(14.dp))
                 LibraryCard("Lagu disukai", "${viewModel.tracksFor(viewModel.likes).size} lagu", "liked", true) { onOpen("liked") }
-                LibraryCard(
-                    "Musik di HP",
-                    if (viewModel.deviceAllowed) "${viewModel.deviceTracks.size} lagu" else "Ketuk untuk mengizinkan akses",
-                    "device", false
-                ) {
-                    if (viewModel.deviceAllowed) {
-                        viewModel.refreshDevice()
-                        onOpen("device")
-                    } else {
-                        onAllowMusic()
-                    }
-                }
+                LibraryCard("Radio Indonesia", "${viewModel.radio.size} stasiun", "radio", false) { onOpen("radio") }
+                LibraryCard("Sedang trending", "${viewModel.trending.size} lagu", "trending", false) { onOpen("trending") }
                 Row(verticalAlignment = Alignment.Bottom) {
                     SectionTitle("Playlist saya", Modifier.weight(1f))
                     TextButton(onClick = { creating = true }) {

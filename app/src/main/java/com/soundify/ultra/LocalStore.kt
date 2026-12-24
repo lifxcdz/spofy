@@ -49,7 +49,7 @@ class LocalStore(context: Context) {
             val item = array.getJSONObject(index)
             Track(
                 item.getString("id"), item.getString("title"), item.getString("artist"), item.getString("uri"),
-                item.getLong("duration"), Source.AUDIUS, item.optString("artwork").ifEmpty { null }
+                item.getLong("duration"), sourceOf(item.getString("id")), item.optString("artwork").ifEmpty { null }
             )
         }
     }.getOrDefault(emptyList())
@@ -81,6 +81,14 @@ class LocalStore(context: Context) {
         }
         prefs.edit().putString("playlists", array.toString()).apply()
     }
+
+    fun profileName(): String = prefs.getString("name", "Pendengar") ?: "Pendengar"
+    fun username(): String = prefs.getString("username", "spofy") ?: "spofy"
+    fun saveProfile(name: String, username: String) =
+        prefs.edit().putString("name", name).putString("username", username).apply()
+
+    fun raw(key: String): String = prefs.getString(key, "[]") ?: "[]"
+    fun saveRaw(key: String, value: String) = prefs.edit().putString(key, value).apply()
 
     private fun readList(key: String): List<String> = runCatching {
         val array = JSONArray(prefs.getString(key, "[]"))
