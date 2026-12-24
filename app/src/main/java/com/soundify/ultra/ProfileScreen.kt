@@ -92,7 +92,7 @@ fun ProfileScreen(viewModel: AppViewModel) {
         if (viewModel.admin) item { AdminPanel(viewModel) }
         item {
             Card("Tentang") {
-                Text("Spofy 2.4. Lagu trending dari Audius. Font Inter (SIL OFL).", color = Soft)
+                Text("Spofy 2.5. Lagu Indonesia lewat YouTube. Font Inter (SIL OFL).", color = Soft)
             }
             Spacer(Modifier.height(24.dp))
         }

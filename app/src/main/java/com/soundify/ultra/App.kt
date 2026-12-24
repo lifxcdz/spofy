@@ -75,10 +75,12 @@ fun SpofyApp(viewModel: AppViewModel) {
         else viewModel.message = "Izin audio ditolak. Aktifkan lewat Pengaturan HP, Aplikasi, Spofy, Izin."
     }
     val rubber = rememberRubber()
-    var videoId by rememberSaveable { mutableStateOf<String?>(null) }
-    val playVideo: (Video) -> Unit = {
+    var video by remember { mutableStateOf<Video?>(null) }
+    var videoQueue by remember { mutableStateOf(emptyList<Video>()) }
+    val playVideo: (Video, List<Video>) -> Unit = { selected, queue ->
         viewModel.pause()
-        videoId = it.id
+        video = selected
+        videoQueue = queue
     }
     val allowMusic: () -> Unit = { permission.launch(DeviceMusic.permission) }
 
@@ -121,12 +123,9 @@ fun SpofyApp(viewModel: AppViewModel) {
                             collection = "recent"
                             tab = Tab.LIBRARY
                         },
-                        onTrending = {
-                            collection = "trending"
-                            tab = Tab.LIBRARY
-                        },
                         onAllowMusic = allowMusic,
-                        onIndo = { tab = Tab.INDO }
+                        onIndo = { tab = Tab.INDO },
+                        onVideo = playVideo
                     )
                     Tab.SEARCH -> SearchScreen(viewModel)
                     Tab.INDO -> IndoScreen(viewModel, playVideo)
@@ -144,8 +143,9 @@ fun SpofyApp(viewModel: AppViewModel) {
             PlayerScreen(viewModel, onClose = { playerOpen = false })
         }
 
-        val video = viewModel.videos.firstOrNull { it.id == videoId }
-        if (video != null) VideoScreen(video, viewModel.videos, onSelect = playVideo, onClose = { videoId = null })
+        video?.let { active ->
+            VideoScreen(active, videoQueue, onSelect = { playVideo(it, videoQueue) }, onClose = { video = null })
+        }
     }
 
     viewModel.message?.let { text ->

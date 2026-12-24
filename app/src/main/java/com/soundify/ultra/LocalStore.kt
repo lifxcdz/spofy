@@ -13,6 +13,29 @@ class LocalStore(context: Context) {
     fun youTubeKey(): String = prefs.getString("youtubeKey", "").orEmpty()
     fun saveYouTubeKey(key: String) = prefs.edit().putString("youtubeKey", key).apply()
 
+    /** Hasil YouTube disimpan 12 jam agar kuota harian tidak cepat habis. */
+    fun videoCache(query: String): List<Video>? = runCatching {
+        val root = JSONObject(prefs.getString("videos_$query", null) ?: return null)
+        if (System.currentTimeMillis() - root.getLong("time") > 12 * 60 * 60 * 1000L) return null
+        val array = root.getJSONArray("items")
+        List(array.length()) { index ->
+            val item = array.getJSONObject(index)
+            Video(item.getString("id"), item.getString("title"), item.getString("channel"), item.getString("thumbnail"))
+        }
+    }.getOrNull()
+
+    fun saveVideoCache(query: String, videos: List<Video>) {
+        val array = JSONArray()
+        videos.forEach {
+            array.put(
+                JSONObject().put("id", it.id).put("title", it.title)
+                    .put("channel", it.channel).put("thumbnail", it.thumbnail)
+            )
+        }
+        val root = JSONObject().put("time", System.currentTimeMillis()).put("items", array)
+        prefs.edit().putString("videos_$query", root.toString()).apply()
+    }
+
     fun likes(): List<String> = readList("likes")
     fun saveLikes(ids: List<String>) = writeList("likes", ids)
 

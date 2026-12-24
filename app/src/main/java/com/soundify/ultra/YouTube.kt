@@ -10,6 +10,20 @@ data class Video(val id: String, val title: String, val channel: String, val thu
 
 /** YouTube Data API resmi. Video diputar hanya lewat pemutar YouTube. */
 object YouTube {
+    /** Key bawaan. Batasi ke YouTube Data API v3 di Google Cloud Console. */
+    const val DEFAULT_KEY = "AIzaSyDGKevpbAIOCcUMc42Q7Ke1E4JfJMI9Zxc"
+    const val DEFAULT_QUERY = "lagu Indonesia terbaru"
+
+    val categories = listOf(
+        "Terbaru" to DEFAULT_QUERY,
+        "Pop" to "lagu pop Indonesia",
+        "Galau" to "lagu galau Indonesia",
+        "Dangdut" to "lagu dangdut Indonesia",
+        "Koplo" to "dangdut koplo terbaru",
+        "Indie" to "lagu indie Indonesia",
+        "Nostalgia" to "lagu nostalgia Indonesia"
+    )
+
     private val VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 
     /** Harus dipanggil di luar thread utama. query kosong berarti daftar musik populer di Indonesia. */
@@ -26,6 +40,7 @@ object YouTube {
             builder.appendQueryParameter("q", query.trim())
                 .appendQueryParameter("type", "video")
                 .appendQueryParameter("videoEmbeddable", "true")
+                .appendQueryParameter("relevanceLanguage", "id")
         } else {
             builder.appendQueryParameter("chart", "mostPopular")
         }

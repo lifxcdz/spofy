@@ -81,7 +81,7 @@ fun SearchScreen(viewModel: AppViewModel) {
                 singleLine = true
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-                items(listOf(null to "Semua", Source.AUDIUS to "Trending", Source.DEVICE to "Di HP", Source.CLOUD to "Online")) { (source, label) ->
+                items(listOf(null to "Semua", Source.DEVICE to "Di HP", Source.CLOUD to "Online")) { (source, label) ->
                     FilterChip(selected = filter == source, onClick = { filter = source }, label = { Text(label) })
                 }
             }

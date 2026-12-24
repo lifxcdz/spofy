@@ -63,12 +63,12 @@ fun HomeScreen(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onRecent: () -> Unit,
-    onTrending: () -> Unit,
     onAllowMusic: () -> Unit,
-    onIndo: () -> Unit
+    onIndo: () -> Unit,
+    onVideo: (Video, List<Video>) -> Unit
 ) {
     val catalog = viewModel.ownTracks
-    val trending = viewModel.trending
+    val indo = viewModel.homeVideos
     val recent = viewModel.tracksFor(viewModel.recent).take(4)
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -86,7 +86,7 @@ fun HomeScreen(
                 GlassButton(Icons.Rounded.Settings, "Pengaturan", onSettings)
             }
             Spacer(Modifier.height(22.dp))
-            HeroPager(viewModel)
+            HeroPager(viewModel, onVideo)
         }
         if (viewModel.news.isNotEmpty()) {
             item { SectionTitle("Pengumuman") }
@@ -97,27 +97,27 @@ fun HomeScreen(
                 }
             }
         }
-        item {
-            SectionTitle("Lagu Indonesia", accent = true)
-            EmptyState("Lagi populer di Indonesia", "Putar lewat YouTube resmi.") {
-                Button(onClick = onIndo) { Text("Buka") }
-            }
-        }
-        item { SectionTitle("Sedang trending", accent = true, onSeeAll = if (trending.isEmpty()) null else onTrending) }
+        item { SectionTitle("Lagu Indonesia", accent = true, onSeeAll = onIndo) }
         item {
             when {
-                trending.isNotEmpty() -> Column {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        items(trending.take(12), key = { it.id }) { track ->
-                            ExploreCard(track) { viewModel.play(track, trending) }
+                indo.isNotEmpty() -> LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    items(indo, key = { it.id }) { video ->
+                        Column(Modifier.width(200.dp).gummy { onVideo(video, indo) }.glass(RoundedCornerShape(22.dp))) {
+                            AsyncImage(
+                                video.thumbnail, null, Modifier.fillMaxWidth().height(112.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                            Column(Modifier.padding(12.dp)) {
+                                Text(video.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(video.channel, style = MaterialTheme.typography.bodySmall, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
-                    Text("Sumber: Audius", style = MaterialTheme.typography.bodySmall, color = Soft, modifier = Modifier.padding(top = 8.dp))
                 }
-                viewModel.trendingFailed -> EmptyState("Trending gagal dimuat", "Periksa koneksi internet Anda.") {
-                    Button(onClick = viewModel::refreshTrending) { Text("Coba lagi") }
+                viewModel.homeFailed -> EmptyState("Lagu gagal dimuat", "Periksa internet atau API key YouTube.") {
+                    Button(onClick = viewModel::loadHome) { Text("Coba lagi") }
                 }
-                else -> EmptyState("Memuat trending", "Mengambil lagu dari Audius...")
+                else -> EmptyState("Memuat lagu Indonesia", "Mengambil daftar dari YouTube...")
             }
         }
         item { SectionTitle("Musik Anda", onSeeAll = onSearch) }
@@ -148,10 +148,11 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HeroPager(viewModel: AppViewModel) {
+private fun HeroPager(viewModel: AppViewModel, onVideo: (Video, List<Video>) -> Unit) {
     val all = viewModel.allTracks
+    val indo = viewModel.homeVideos
     val mixes = listOf(
-        Mix("MIX HARI INI", "Biarkan musik\nyang bercerita.", all),
+        Mix("LAGU INDONESIA", "Biarkan musik\nyang bercerita.", all),
         Mix("DISUKAI", "Lagu yang\nkamu cintai.", viewModel.tracksFor(viewModel.likes)),
         Mix("TERAKHIR", "Lanjutkan yang\nkemarin.", viewModel.tracksFor(viewModel.recent)),
         Mix("DI HP", "Koleksimu,\ntanpa internet.", viewModel.deviceTracks)
@@ -160,6 +161,8 @@ private fun HeroPager(viewModel: AppViewModel) {
     Box {
         HorizontalPager(state = state, pageSpacing = 12.dp) { page ->
             val mix = mixes[page]
+            // Halaman pertama memutar lagu Indonesia, halaman lain memutar musik Anda.
+            val playable = if (page == 0) indo.isNotEmpty() else mix.tracks.isNotEmpty()
             Box(
                 Modifier.fillMaxWidth().height(224.dp).graphicsLayer {
                     // Kartu merenggang kenyal selama digeser.
@@ -182,12 +185,14 @@ private fun HeroPager(viewModel: AppViewModel) {
                     Text(mix.headline, style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(16.dp))
                     Row(
-                        Modifier.gummy(enabled = mix.tracks.isNotEmpty()) { viewModel.shuffleAll(mix.tracks) }
+                        Modifier.gummy(enabled = playable) {
+                            if (page == 0) onVideo(indo.random(), indo) else viewModel.shuffleAll(mix.tracks)
+                        }
                             .glass(CircleShape, GlassStrong)
                             .padding(horizontal = 26.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val color = if (mix.tracks.isEmpty()) Soft else Label
+                        val color = if (playable) Label else Soft
                         Icon(Icons.Rounded.PlayArrow, null, tint = color)
                         Spacer(Modifier.width(14.dp))
                         Text("Putar acak", style = MaterialTheme.typography.titleMedium, color = color)

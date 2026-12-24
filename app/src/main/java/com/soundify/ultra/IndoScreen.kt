@@ -8,6 +8,7 @@ import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,12 +32,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -59,11 +61,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 
 @Composable
-fun IndoScreen(viewModel: AppViewModel, onPlay: (Video) -> Unit) {
+fun IndoScreen(viewModel: AppViewModel, onPlay: (Video, List<Video>) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var key by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
-        if (viewModel.videos.isEmpty()) viewModel.loadVideos("")
+        if (viewModel.videos.isEmpty()) viewModel.loadVideos(query)
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = screenPadding) {
         item {
@@ -101,7 +103,18 @@ fun IndoScreen(viewModel: AppViewModel, onPlay: (Video) -> Unit) {
                     shape = RoundedCornerShape(18.dp),
                     singleLine = true
                 )
-                TextButton(onClick = { viewModel.saveYouTubeKey("") }) { Text("Ganti API key") }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                    items(YouTube.categories) { (label, search) ->
+                        FilterChip(
+                            selected = query == search,
+                            onClick = {
+                                query = search
+                                viewModel.loadVideos(search)
+                            },
+                            label = { Text(label) }
+                        )
+                    }
+                }
             }
             val error = viewModel.videoError
             if (viewModel.videosLoading) {
@@ -115,7 +128,7 @@ fun IndoScreen(viewModel: AppViewModel, onPlay: (Video) -> Unit) {
             } else if (viewModel.videos.isEmpty()) {
                 item { EmptyState("Tidak ada hasil", "Coba kata kunci lain.") }
             }
-            items(viewModel.videos, key = { it.id }) { video -> VideoRow(video) { onPlay(video) } }
+            items(viewModel.videos, key = { it.id }) { video -> VideoRow(video) { onPlay(video, viewModel.videos) } }
         }
     }
 }

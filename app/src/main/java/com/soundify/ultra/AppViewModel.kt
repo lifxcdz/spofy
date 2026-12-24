@@ -45,7 +45,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var trendingFailed by mutableStateOf(false)
         private set
     private var saved by mutableStateOf(store.saved())
-    var youTubeKey by mutableStateOf(store.youTubeKey())
+    var youTubeKey by mutableStateOf(store.youTubeKey().ifBlank { YouTube.DEFAULT_KEY })
         private set
     var videos by mutableStateOf(emptyList<Video>())
         private set
@@ -54,6 +54,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var videoError by mutableStateOf<String?>(null)
         private set
     private var videoJob: Job? = null
+    var homeVideos by mutableStateOf(emptyList<Video>())
+        private set
+    var homeFailed by mutableStateOf(false)
+        private set
     var news by mutableStateOf(emptyList<Announcement>())
         private set
     var likes by mutableStateOf(store.likes())
@@ -112,7 +116,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }, ContextCompat.getMainExecutor(application))
 
         refreshDevice()
-        refreshTrending()
+        loadHome()
         viewModelScope.launch {
             while (isActive) {
                 controller?.let { position = it.currentPosition.coerceAtLeast(0L) }
@@ -199,18 +203,32 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         store.saveYouTubeKey(youTubeKey)
         videos = emptyList()
         videoError = null
-        loadVideos("")
+        loadHome()
+    }
+
+    fun loadHome() {
+        homeFailed = false
+        viewModelScope.launch {
+            val result = runCatching { fetchVideos(YouTube.DEFAULT_QUERY) }
+            result.onSuccess { homeVideos = it }
+            homeFailed = result.isFailure
+        }
+    }
+
+    private suspend fun fetchVideos(query: String): List<Video> = withContext(Dispatchers.IO) {
+        store.videoCache(query) ?: YouTube.load(youTubeKey, query).also {
+            if (it.isNotEmpty()) store.saveVideoCache(query, it)
+        }
     }
 
     fun loadVideos(query: String) {
         videoJob?.cancel()
         videosLoading = false
-        val key = youTubeKey
-        if (key.isBlank()) return
+        if (youTubeKey.isBlank()) return
         videosLoading = true
         videoError = null
         videoJob = viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { YouTube.load(key, query) } }
+            val result = runCatching { fetchVideos(query.ifBlank { YouTube.DEFAULT_QUERY }) }
             ensureActive()
             result.onSuccess { videos = it }
             result.onFailure {

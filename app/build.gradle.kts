@@ -16,8 +16,8 @@ android {
         applicationId = "com.soundify.ultra"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "2.4.0"
+        versionCode = 7
+        versionName = "2.5.0"
     }
     // Kunci debug tetap, supaya SHA-1 untuk login Google tidak berubah tiap build.
     signingConfigs {
