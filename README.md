@@ -1,9 +1,11 @@
-# Spofy 2.3
+# Spofy 2.4
 
 Pemutar musik Android (Kotlin, Jetpack Compose, Media3).
 
 ## Fitur
 - Tampilan terang bergaya iOS dengan panel kaca
+- Tab Indo: musik populer di Indonesia dan pencarian lewat pemutar resmi YouTube
+  (butuh API key YouTube Data API v3 yang dimasukkan di aplikasi; tidak memutar di latar belakang)
 - Lagu trending dari Audius (butuh internet, artis dicantumkan)
 - Login Google, notifikasi pengumuman (selama aplikasi masih hidup), animasi kenyal
 - Font Inter (lisensi di licenses/)

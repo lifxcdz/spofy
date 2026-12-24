@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,6 +60,7 @@ import kotlin.math.abs
 private enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Beranda", Icons.Rounded.Home),
     SEARCH("Cari", Icons.Rounded.Search),
+    INDO("Indo", Icons.Rounded.SmartDisplay),
     LIBRARY("Koleksi", Icons.Rounded.LibraryMusic),
     PROFILE("Profil", Icons.Rounded.Person)
 }
@@ -73,6 +75,11 @@ fun SpofyApp(viewModel: AppViewModel) {
         else viewModel.message = "Izin audio ditolak. Aktifkan lewat Pengaturan HP, Aplikasi, Spofy, Izin."
     }
     val rubber = rememberRubber()
+    var videoId by rememberSaveable { mutableStateOf<String?>(null) }
+    val playVideo: (Video) -> Unit = {
+        viewModel.pause()
+        videoId = it.id
+    }
     val allowMusic: () -> Unit = { permission.launch(DeviceMusic.permission) }
 
     Box(Modifier.fillMaxSize()) {
@@ -118,9 +125,11 @@ fun SpofyApp(viewModel: AppViewModel) {
                             collection = "trending"
                             tab = Tab.LIBRARY
                         },
-                        onAllowMusic = allowMusic
+                        onAllowMusic = allowMusic,
+                        onIndo = { tab = Tab.INDO }
                     )
                     Tab.SEARCH -> SearchScreen(viewModel)
+                    Tab.INDO -> IndoScreen(viewModel, playVideo)
                     Tab.LIBRARY -> LibraryScreen(viewModel, collection, { collection = it }, allowMusic)
                     Tab.PROFILE -> ProfileScreen(viewModel)
                 }
@@ -134,6 +143,9 @@ fun SpofyApp(viewModel: AppViewModel) {
         ) {
             PlayerScreen(viewModel, onClose = { playerOpen = false })
         }
+
+        val video = viewModel.videos.firstOrNull { it.id == videoId }
+        if (video != null) VideoScreen(video, viewModel.videos, onSelect = playVideo, onClose = { videoId = null })
     }
 
     viewModel.message?.let { text ->

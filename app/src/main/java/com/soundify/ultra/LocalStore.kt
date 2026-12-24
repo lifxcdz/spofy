@@ -10,6 +10,9 @@ class LocalStore(context: Context) {
     fun lastNews(): Long = prefs.getLong("lastNews", 0L)
     fun saveLastNews(time: Long) = prefs.edit().putLong("lastNews", time).apply()
 
+    fun youTubeKey(): String = prefs.getString("youtubeKey", "").orEmpty()
+    fun saveYouTubeKey(key: String) = prefs.edit().putString("youtubeKey", key).apply()
+
     fun likes(): List<String> = readList("likes")
     fun saveLikes(ids: List<String>) = writeList("likes", ids)
 

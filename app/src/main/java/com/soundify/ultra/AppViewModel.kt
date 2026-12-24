@@ -20,6 +20,8 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -43,6 +45,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var trendingFailed by mutableStateOf(false)
         private set
     private var saved by mutableStateOf(store.saved())
+    var youTubeKey by mutableStateOf(store.youTubeKey())
+        private set
+    var videos by mutableStateOf(emptyList<Video>())
+        private set
+    var videosLoading by mutableStateOf(false)
+        private set
+    var videoError by mutableStateOf<String?>(null)
+        private set
+    private var videoJob: Job? = null
     var news by mutableStateOf(emptyList<Announcement>())
         private set
     var likes by mutableStateOf(store.likes())
@@ -181,6 +192,37 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (track.source != Source.AUDIUS || saved.any { it.id == id }) return
         saved = (listOf(track) + saved).take(300)
         store.saveTracks(saved)
+    }
+
+    fun saveYouTubeKey(value: String) {
+        youTubeKey = value.trim()
+        store.saveYouTubeKey(youTubeKey)
+        videos = emptyList()
+        videoError = null
+        loadVideos("")
+    }
+
+    fun loadVideos(query: String) {
+        videoJob?.cancel()
+        videosLoading = false
+        val key = youTubeKey
+        if (key.isBlank()) return
+        videosLoading = true
+        videoError = null
+        videoJob = viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { YouTube.load(key, query) } }
+            ensureActive()
+            result.onSuccess { videos = it }
+            result.onFailure {
+                videos = emptyList()
+                videoError = if (it is IllegalStateException) it.message else "Periksa koneksi internet Anda."
+            }
+            videosLoading = false
+        }
+    }
+
+    fun pause() {
+        controller?.pause()
     }
 
     fun refreshDevice() {

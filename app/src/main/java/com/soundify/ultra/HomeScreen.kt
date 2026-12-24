@@ -64,7 +64,8 @@ fun HomeScreen(
     onSettings: () -> Unit,
     onRecent: () -> Unit,
     onTrending: () -> Unit,
-    onAllowMusic: () -> Unit
+    onAllowMusic: () -> Unit,
+    onIndo: () -> Unit
 ) {
     val catalog = viewModel.ownTracks
     val trending = viewModel.trending
@@ -94,6 +95,12 @@ fun HomeScreen(
                     Text(news.title, style = MaterialTheme.typography.titleMedium)
                     Text(news.body, color = Soft)
                 }
+            }
+        }
+        item {
+            SectionTitle("Lagu Indonesia", accent = true)
+            EmptyState("Lagi populer di Indonesia", "Putar lewat YouTube resmi.") {
+                Button(onClick = onIndo) { Text("Buka") }
             }
         }
         item { SectionTitle("Sedang trending", accent = true, onSeeAll = if (trending.isEmpty()) null else onTrending) }
