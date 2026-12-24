@@ -1,6 +1,8 @@
 package com.soundify.ultra
 
+import android.Manifest
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -17,6 +19,10 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
+        // Android 13+ perlu izin agar notifikasi pengumuman bisa tampil.
+        if (savedInstanceState == null && viewModel.cloudAvailable && Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 10)
+        }
         setContent { SpofyTheme { SpofyApp(viewModel) } }
     }
 

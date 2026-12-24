@@ -7,6 +7,9 @@ import org.json.JSONObject
 class LocalStore(context: Context) {
     private val prefs = context.getSharedPreferences("spofy", Context.MODE_PRIVATE)
 
+    fun lastNews(): Long = prefs.getLong("lastNews", 0L)
+    fun saveLastNews(time: Long) = prefs.edit().putLong("lastNews", time).apply()
+
     fun likes(): List<String> = readList("likes")
     fun saveLikes(ids: List<String>) = writeList("likes", ids)
 

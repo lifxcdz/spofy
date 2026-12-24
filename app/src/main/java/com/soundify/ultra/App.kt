@@ -6,7 +6,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,15 +39,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 
 private enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Beranda", Icons.Rounded.Home),
@@ -63,6 +72,7 @@ fun SpofyApp(viewModel: AppViewModel) {
         if (granted) viewModel.refreshDevice()
         else viewModel.message = "Izin audio ditolak. Aktifkan lewat Pengaturan HP, Aplikasi, Spofy, Izin."
     }
+    val rubber = rememberRubber()
     val allowMusic: () -> Unit = { permission.launch(DeviceMusic.permission) }
 
     Box(Modifier.fillMaxSize()) {
@@ -77,7 +87,7 @@ fun SpofyApp(viewModel: AppViewModel) {
                         Tab.entries.forEach { item ->
                             val color = if (tab == item) Blue else Soft
                             Column(
-                                Modifier.weight(1f).clickable {
+                                Modifier.weight(1f).gummy {
                                     collection = null
                                     tab = item
                                 },
@@ -91,7 +101,10 @@ fun SpofyApp(viewModel: AppViewModel) {
                 }
             }
         ) { padding ->
-            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            Box(
+                Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).clipToBounds()
+                    .nestedScroll(rubber).graphicsLayer { translationY = rubber.offset }
+            ) {
                 when (tab) {
                     Tab.HOME -> HomeScreen(
                         viewModel,
@@ -136,7 +149,40 @@ fun SpofyApp(viewModel: AppViewModel) {
 @Composable
 private fun MiniPlayer(viewModel: AppViewModel, onOpen: () -> Unit) {
     val track = viewModel.current ?: return
-    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(26.dp)).clickable(onClick = onOpen)) {
+    var drag by remember { mutableFloatStateOf(0f) }
+    var dragging by remember { mutableStateOf(false) }
+    val shift by animateFloatAsState(
+        if (dragging) drag else 0f, spring(dampingRatio = 0.35f, stiffness = 380f), label = "miniPlayer"
+    )
+    Column(
+        Modifier.fillMaxWidth()
+            .pointerInput(Unit) {
+                // Geser kiri untuk lagu berikutnya, kanan untuk sebelumnya.
+                detectHorizontalDragGestures(
+                    onDragStart = {
+                        drag = 0f
+                        dragging = true
+                    },
+                    onDragEnd = {
+                        if (drag < -60.dp.toPx()) viewModel.next()
+                        else if (drag > 60.dp.toPx()) viewModel.previous()
+                        dragging = false
+                    },
+                    onDragCancel = { dragging = false }
+                ) { change, amount ->
+                    change.consume()
+                    drag += amount
+                }
+            }
+            .graphicsLayer {
+                translationX = shift * 0.45f
+                val stretch = (abs(shift) / 2000f).coerceAtMost(0.06f)
+                scaleX = 1f + stretch
+                scaleY = 1f - stretch
+            }
+            .gummy(onClick = onOpen)
+            .glass(RoundedCornerShape(26.dp))
+    ) {
         Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Artwork(track.id, 50.dp, url = track.artwork)
             Spacer(Modifier.width(14.dp))

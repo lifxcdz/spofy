@@ -1,9 +1,15 @@
 package com.soundify.ultra
 
 import android.content.Context
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -14,7 +20,7 @@ import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.tasks.await
 
 /** Semua akses Firebase ada di sini. Tanpa google-services.json, aplikasi tetap jalan dalam mode lokal. */
-class Cloud(context: Context) {
+class Cloud(private val context: Context) {
     val available: Boolean = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
 
     private val auth: FirebaseAuth? = if (available) FirebaseAuth.getInstance() else null
@@ -71,8 +77,28 @@ class Cloud(context: Context) {
         val client = checkNotNull(auth) { NOT_READY }
         if (register) client.createUserWithEmailAndPassword(email, password).await()
         else client.signInWithEmailAndPassword(email, password).await()
-        val user = client.currentUser ?: return
-        // Profil bersifat tambahan: kegagalan menulisnya tidak boleh menggagalkan login.
+        saveProfile()
+    }
+
+    /** activity dibutuhkan untuk menampilkan pemilih akun Google. */
+    suspend fun signInWithGoogle(activity: Context) {
+        val client = checkNotNull(auth) { NOT_READY }
+        // Nilai ini dibuat otomatis dari google-services.json.
+        val resource = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+        check(resource != 0) { "Aktifkan Google di Firebase Authentication, lalu unduh ulang google-services.json." }
+        val option = GetSignInWithGoogleOption.Builder(context.getString(resource)).build()
+        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+        val credential = CredentialManager.create(activity).getCredential(activity, request).credential
+        check(credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+            "Akun Google tidak dikenali."
+        }
+        val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
+        client.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+        saveProfile()
+    }
+
+    private fun saveProfile() {
+        val user = auth?.currentUser ?: return
         store?.collection("users")?.document(user.uid)
             ?.set(mapOf("email" to user.email, "updatedAt" to System.currentTimeMillis()))
     }

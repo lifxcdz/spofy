@@ -1,10 +1,11 @@
-# Spofy 2.2
+# Spofy 2.3
 
 Pemutar musik Android (Kotlin, Jetpack Compose, Media3).
 
 ## Fitur
 - Tampilan terang bergaya iOS dengan panel kaca
 - Lagu trending dari Audius (butuh internet, artis dicantumkan)
+- Login Google, notifikasi pengumuman (selama aplikasi masih hidup), animasi kenyal
 - Font Inter (lisensi di licenses/)
 - Memutar musik yang ada di HP
 - Putar di latar belakang dengan kontrol notifikasi dan layar kunci
@@ -29,4 +30,10 @@ Firebase tidak wajib: tanpa konfigurasi, aplikasi berjalan dalam mode lokal.
 
 Jangan pernah mengunggah file service account ke repository atau memasukkannya ke APK.
 
-APK yang dihasilkan adalah build debug. Kunci debug berbeda di tiap build GitHub, jadi hapus versi lama sebelum memasang yang baru. Untuk rilis publik, siapkan signing sendiri.
+APK yang dihasilkan adalah build debug, ditandatangani dengan `app/debug.keystore` yang ikut di repository. Gunakan repository **private**, dan buat kunci rilis sendiri sebelum menyebarkan aplikasi.
+
+## Login Google
+1. Firebase, Project settings, aplikasi Android: tambahkan SHA-1 dari `app/debug.keystore`
+   (`keytool -list -v -keystore app/debug.keystore -storepass android`).
+2. Authentication, Sign-in method: aktifkan Google.
+3. Unduh ulang `google-services.json`.

@@ -2,11 +2,13 @@ package com.soundify.ultra
 
 import android.app.Application
 import android.content.ComponentName
+import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
@@ -117,7 +119,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             },
             onTracks = { cloudTracks = it },
-            onNews = { news = it }
+            onNews = { list ->
+                news = list
+                val latest = list.firstOrNull()
+                val previous = store.lastNews()
+                if (latest != null && latest.createdAt > previous) {
+                    store.saveLastNews(latest.createdAt)
+                    // Pemuatan pertama tidak diberi notifikasi agar pengumuman lama tidak muncul lagi.
+                    if (previous > 0L) Notifier.show(getApplication<Application>(), latest)
+                }
+            }
         )
     }
 
@@ -287,6 +298,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun signIn(address: String, password: String, register: Boolean) = launchTask(
         if (register) "Akun berhasil dibuat." else "Berhasil masuk."
     ) { cloud.signIn(address.trim(), password, register) }
+
+    fun signInWithGoogle(activity: Context) {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            try {
+                cloud.signInWithGoogle(activity)
+                message = "Berhasil masuk dengan Google."
+            } catch (e: GetCredentialCancellationException) {
+                // Pengguna menutup pemilih akun, tidak perlu pesan.
+            } catch (e: Exception) {
+                message = e.localizedMessage ?: "Login Google gagal."
+            }
+            busy = false
+        }
+    }
 
     fun resetPassword(address: String) = launchTask("Tautan reset kata sandi sudah dikirim ke email.") {
         cloud.resetPassword(address.trim())

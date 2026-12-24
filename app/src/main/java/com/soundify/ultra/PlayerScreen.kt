@@ -144,7 +144,7 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
             }
             IconButton(onClick = viewModel::previous) { Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", Modifier.size(38.dp)) }
             Box(
-                Modifier.size(76.dp).clip(CircleShape).background(Blue).clickable(onClick = viewModel::toggle),
+                Modifier.size(76.dp).gummy(onClick = viewModel::toggle).clip(CircleShape).background(Blue),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

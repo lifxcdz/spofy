@@ -3,5 +3,6 @@ build/
 local.properties
 *.jks
 *.keystore
+!app/debug.keystore
 serviceAccount*.json
 node_modules/

@@ -2,7 +2,6 @@ package com.soundify.ultra
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,11 +40,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import java.util.Calendar
+import kotlin.math.abs
 
 private fun greeting(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
     in 4..10 -> "Selamat pagi"
@@ -152,7 +153,14 @@ private fun HeroPager(viewModel: AppViewModel) {
     Box {
         HorizontalPager(state = state, pageSpacing = 12.dp) { page ->
             val mix = mixes[page]
-            Box(Modifier.fillMaxWidth().height(224.dp).clip(RoundedCornerShape(30.dp))) {
+            Box(
+                Modifier.fillMaxWidth().height(224.dp).graphicsLayer {
+                    // Kartu merenggang kenyal selama digeser.
+                    val distance = abs((state.currentPage - page) + state.currentPageOffsetFraction).coerceAtMost(1f)
+                    scaleX = 1f - distance * 0.12f
+                    scaleY = 1f - distance * 0.06f
+                }.clip(RoundedCornerShape(30.dp))
+            ) {
                 Sky()
                 Column(Modifier.padding(24.dp)) {
                     Row(
@@ -167,8 +175,8 @@ private fun HeroPager(viewModel: AppViewModel) {
                     Text(mix.headline, style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(16.dp))
                     Row(
-                        Modifier.glass(CircleShape, GlassStrong)
-                            .clickable(enabled = mix.tracks.isNotEmpty()) { viewModel.shuffleAll(mix.tracks) }
+                        Modifier.gummy(enabled = mix.tracks.isNotEmpty()) { viewModel.shuffleAll(mix.tracks) }
+                            .glass(CircleShape, GlassStrong)
                             .padding(horizontal = 26.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -242,8 +250,8 @@ private fun Sky() {
 private fun ExploreCard(track: Track, onClick: () -> Unit) {
     val (light, dark) = artPair(track.id)
     Box(
-        Modifier.size(width = 148.dp, height = 172.dp).clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(light, dark))).clickable(onClick = onClick)
+        Modifier.size(width = 148.dp, height = 172.dp).gummy(onClick = onClick).clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(light, dark)))
     ) {
         val artwork = track.artwork
         if (artwork != null) AsyncImage(artwork, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)

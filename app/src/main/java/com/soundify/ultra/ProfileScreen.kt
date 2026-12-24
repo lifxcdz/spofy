@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -91,7 +92,7 @@ fun ProfileScreen(viewModel: AppViewModel) {
         if (viewModel.admin) item { AdminPanel(viewModel) }
         item {
             Card("Tentang") {
-                Text("Spofy 2.2. Lagu trending dari Audius. Font Inter (SIL OFL).", color = Soft)
+                Text("Spofy 2.3. Lagu trending dari Audius. Font Inter (SIL OFL).", color = Soft)
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -116,6 +117,14 @@ private fun LoginForm(viewModel: AppViewModel) {
     var register by rememberSaveable { mutableStateOf(false) }
     var visible by remember { mutableStateOf(false) }
     val validEmail = Patterns.EMAIL_ADDRESS.matcher(address.trim()).matches()
+
+    val context = LocalContext.current
+    OutlinedButton(
+        onClick = { viewModel.signInWithGoogle(context) },
+        enabled = !viewModel.busy,
+        modifier = Modifier.fillMaxWidth()
+    ) { Text("Lanjutkan dengan Google") }
+    Text("atau pakai email", style = MaterialTheme.typography.bodySmall, color = Soft)
 
     OutlinedTextField(
         address, { address = it }, label = { Text("Email") }, singleLine = true,

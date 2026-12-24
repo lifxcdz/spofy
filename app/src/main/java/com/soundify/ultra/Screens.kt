@@ -2,7 +2,6 @@ package com.soundify.ultra
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -188,8 +187,8 @@ fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) ->
 private fun LibraryCard(title: String, subtitle: String, seed: String, heart: Boolean, onClick: () -> Unit) {
     val (light, dark) = artPair(seed)
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp))
-            .background(Glass).clickable(onClick = onClick).padding(12.dp),
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).gummy(onClick = onClick).clip(RoundedCornerShape(20.dp))
+            .background(Glass).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(

@@ -3,7 +3,6 @@ package com.soundify.ultra
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -116,7 +115,7 @@ fun Artwork(seed: String, size: Dp, modifier: Modifier = Modifier, corner: Dp = 
 @Composable
 fun GlassButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(48.dp).glass(CircleShape).clickable(onClick = onClick),
+        Modifier.size(48.dp).gummy(onClick = onClick).glass(CircleShape),
         contentAlignment = Alignment.Center
     ) { Icon(icon, label, tint = Label) }
 }
@@ -129,7 +128,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, accent: Boolean = 
             Spacer(Modifier.width(10.dp))
         }
         Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        if (onSeeAll != null) Row(Modifier.clickable(onClick = onSeeAll), verticalAlignment = Alignment.CenterVertically) {
+        if (onSeeAll != null) Row(Modifier.gummy(onClick = onSeeAll), verticalAlignment = Alignment.CenterVertically) {
             Text("Lihat semua", style = MaterialTheme.typography.titleMedium)
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
         }
@@ -145,8 +144,8 @@ fun TrackRow(track: Track, viewModel: AppViewModel, queue: List<Track>, first: B
     val top = if (first) 24.dp else 0.dp
     val bottom = if (last) 24.dp else 0.dp
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).background(Glass)
-            .clickable { viewModel.play(track, queue) }
+        Modifier.fillMaxWidth().gummy { viewModel.play(track, queue) }
+            .clip(RoundedCornerShape(top, top, bottom, bottom)).background(Glass)
     ) {
         Row(
             Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
@@ -229,7 +228,7 @@ fun MenuGroup(content: @Composable () -> Unit) {
 @Composable
 fun MenuRow(text: String, icon: ImageVector?, color: Color = Label, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 15.dp),
+        Modifier.fillMaxWidth().gummy(onClick = onClick).padding(horizontal = 16.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(text, color = color, modifier = Modifier.weight(1f))
