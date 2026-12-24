@@ -394,7 +394,7 @@ private fun SettingsPanel(viewModel: AppViewModel) {
         if (viewModel.admin) AdminPanel(viewModel)
         Card("Tentang") {
             Text(
-                "Spofy 3.0. Musik dari Audius, Internet Archive (netlabel), Radio Browser, dan YouTube. Font Inter (SIL OFL).",
+                "Spofy 3.0. Musik dari Audius, Internet Archive (netlabel), dan YouTube. Font Inter (SIL OFL).",
                 color = Soft
             )
         }

@@ -130,7 +130,7 @@ fun PlayerScreen(viewModel: AppViewModel, onClose: () -> Unit) {
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(formatTime(shown.toLong()), style = MaterialTheme.typography.bodySmall, color = Soft)
-            Text(if (track.source == Source.RADIO) "LANGSUNG" else formatTime(viewModel.duration), style = MaterialTheme.typography.bodySmall, color = Soft)
+            Text(formatTime(viewModel.duration), style = MaterialTheme.typography.bodySmall, color = Soft)
         }
 
         Spacer(Modifier.height(10.dp))

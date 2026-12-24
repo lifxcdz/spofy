@@ -45,7 +45,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var trendingFailed by mutableStateOf(false)
         private set
-    var radio by mutableStateOf(emptyList<Track>())
+    var indonesia by mutableStateOf(emptyList<Track>())
         private set
     var archive by mutableStateOf(emptyList<Track>())
         private set
@@ -110,7 +110,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var message by mutableStateOf<String?>(null)
 
-    val allTracks: List<Track> get() = (cloudTracks + trending + archive + radio + explore + saved).distinctBy { it.id }
+    val allTracks: List<Track> get() = (cloudTracks + indonesia + trending + archive + explore + saved).distinctBy { it.id }
 
     private var controller: MediaController? = null
     private val controllerFuture: ListenableFuture<MediaController>
@@ -210,7 +210,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun loadCatalog() {
         refreshTrending()
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { runCatching { Radio.load("") } }.onSuccess { radio = it }
+            withContext(Dispatchers.IO) { runCatching { Audius.load("indonesia") } }.onSuccess { indonesia = it }
         }
         viewModelScope.launch {
             withContext(Dispatchers.IO) { runCatching { Archive.load("") } }.onSuccess { archive = it }
@@ -231,7 +231,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             coroutineScope {
                 launch { part(Source.AUDIUS) { Audius.load(query, genre) } }
                 launch { part(Source.ARCHIVE) { Archive.load(query.ifBlank { genre.substringBefore('/') }) } }
-                if (genre.isBlank()) launch { part(Source.RADIO) { Radio.load(query) } }
             }
             exploreLoading = false
         }
@@ -546,7 +545,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 play(track, listOf(track))
             }
             controller?.let { player ->
-                if (sourceOf(id) != Source.RADIO && abs(player.currentPosition - target) > 5_000L) player.seekTo(target)
+                if (abs(player.currentPosition - target) > 5_000L) player.seekTo(target)
                 if (shouldPlay) player.play() else player.pause()
             }
         }, onError = {

@@ -31,7 +31,7 @@ private const val ROUNDS = 5
 fun GuessGame(viewModel: AppViewModel) {
     val context = LocalContext.current
     val pool = remember(viewModel.allTracks.size) {
-        viewModel.allTracks.filter { it.source != Source.RADIO }.distinctBy { it.title }
+        viewModel.allTracks.distinctBy { it.title }
     }
     var questions by remember { mutableStateOf(emptyList<Pair<Track, List<Track>>>()) }
     var round by remember { mutableIntStateOf(0) }

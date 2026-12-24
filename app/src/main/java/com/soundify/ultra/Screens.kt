@@ -75,7 +75,7 @@ fun SearchScreen(viewModel: AppViewModel) {
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Judul lagu, artis, atau radio") },
+                placeholder = { Text("Judul lagu atau artis") },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Hapus") }
@@ -90,7 +90,7 @@ fun SearchScreen(viewModel: AppViewModel) {
             )
             val sources = listOf(
                 null to "Semua", Source.AUDIUS to "Audius", Source.ARCHIVE to "Arsip",
-                Source.RADIO to "Radio", Source.CLOUD to "Spofy"
+                Source.CLOUD to "Spofy"
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                 items(sources) { (source, label) ->
@@ -139,14 +139,14 @@ fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) ->
         val playlist = viewModel.playlists.firstOrNull { it.id == selected }
         val title = when (selected) {
             "liked" -> "Lagu disukai"
-            "radio" -> "Radio Indonesia"
+            "indonesia" -> "Lagu Indonesia"
             "recent" -> "Baru diputar"
             "trending" -> "Sedang trending"
             else -> playlist?.name ?: "Playlist"
         }
         val tracks = when (selected) {
             "liked" -> viewModel.tracksFor(viewModel.likes)
-            "radio" -> viewModel.radio
+            "indonesia" -> viewModel.indonesia
             "recent" -> viewModel.tracksFor(viewModel.recent)
             "trending" -> viewModel.trending
             else -> viewModel.tracksFor(playlist?.trackIds.orEmpty())
@@ -170,7 +170,7 @@ fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) ->
             if (tracks.isEmpty()) item {
                 EmptyState(
                     "Masih kosong",
-                    if (selected == "radio") "Radio belum termuat."
+                    if (selected == "indonesia") "Lagu belum termuat."
                     else "Tambahkan lagu dari tombol di layar pemutar."
                 )
             }
@@ -184,7 +184,7 @@ fun LibraryScreen(viewModel: AppViewModel, opened: String?, onOpen: (String?) ->
                 Text("Koleksi", style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(14.dp))
                 LibraryCard("Lagu disukai", "${viewModel.tracksFor(viewModel.likes).size} lagu", "liked", true) { onOpen("liked") }
-                LibraryCard("Radio Indonesia", "${viewModel.radio.size} stasiun", "radio", false) { onOpen("radio") }
+                LibraryCard("Lagu Indonesia", "${viewModel.indonesia.size} lagu", "indonesia", false) { onOpen("indonesia") }
                 LibraryCard("Sedang trending", "${viewModel.trending.size} lagu", "trending", false) { onOpen("trending") }
                 Row(verticalAlignment = Alignment.Bottom) {
                     SectionTitle("Playlist saya", Modifier.weight(1f))

@@ -52,7 +52,7 @@ class LocalStore(context: Context) {
                 item.getLong("duration"), sourceOf(item.getString("id")), item.optString("artwork").ifEmpty { null }
             )
         }
-    }.getOrDefault(emptyList())
+    }.getOrDefault(emptyList()).filterNot { it.id.startsWith("radio_") }
 
     fun saveTracks(tracks: List<Track>) {
         val array = JSONArray()

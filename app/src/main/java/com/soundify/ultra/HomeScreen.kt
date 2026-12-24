@@ -68,7 +68,7 @@ fun HomeScreen(
 ) {
     val shelves = listOf(
         "Trending Audius" to viewModel.trending,
-        "Radio Indonesia (langsung)" to viewModel.radio,
+        "Lagu Indonesia di Audius" to viewModel.indonesia,
         "Netlabel Internet Archive" to viewModel.archive,
         "Katalog Spofy" to viewModel.cloudTracks
     ).filter { it.second.isNotEmpty() }
@@ -157,7 +157,7 @@ private fun HeroPager(viewModel: AppViewModel, onVideo: (Video, List<Video>) -> 
         Mix("LAGU INDONESIA", "Biarkan musik\nyang bercerita.", all),
         Mix("DISUKAI", "Lagu yang\nkamu cintai.", viewModel.tracksFor(viewModel.likes)),
         Mix("TERAKHIR", "Lanjutkan yang\nkemarin.", viewModel.tracksFor(viewModel.recent)),
-        Mix("RADIO", "Siaran langsung,\nkapan saja.", viewModel.radio)
+        Mix("INDONESIA", "Lagu lokal,\nkapan saja.", viewModel.indonesia)
     )
     val state = rememberPagerState(pageCount = { mixes.size })
     Box {

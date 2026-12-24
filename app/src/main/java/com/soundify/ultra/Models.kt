@@ -1,11 +1,10 @@
 package com.soundify.ultra
 
-enum class Source { CLOUD, AUDIUS, ARCHIVE, RADIO }
+enum class Source { CLOUD, AUDIUS, ARCHIVE }
 
 fun sourceOf(id: String): Source = when {
     id.startsWith("cloud_") -> Source.CLOUD
     id.startsWith("ia_") -> Source.ARCHIVE
-    id.startsWith("radio_") -> Source.RADIO
     else -> Source.AUDIUS
 }
 
