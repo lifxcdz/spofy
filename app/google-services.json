@@ -12,7 +12,20 @@
           "package_name": "com.soundify.ultra"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "240664090737-aqjsmtbnelr4kjtdt2rr9pa7bk2a2373.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.soundify.ultra",
+            "certificate_hash": "9d88fef0954fe2e382efbdbc3a271141c8fa6a71"
+          }
+        },
+        {
+          "client_id": "240664090737-99sj4fbvaahfl0kraklbfmj6rlj93qmd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCYfIGGVM8FKwNk8r7eUA-_rTJLORR-l80"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "240664090737-99sj4fbvaahfl0kraklbfmj6rlj93qmd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
