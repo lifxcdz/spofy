@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "240664090737",
+    "project_id": "spofyid",
+    "storage_bucket": "spofyid.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:240664090737:android:3c49bbdbe7b374fa0723d0",
+        "android_client_info": {
+          "package_name": "com.soundify.ultra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYfIGGVM8FKwNk8r7eUA-_rTJLORR-l80"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
